@@ -119,7 +119,17 @@ test('填寫基本資料與已知疾病 → 重新整理仍在 → 出現在 AI 
   await expect(page.getByRole('button', { name: '復原' })).toHaveCount(0)
 })
 
-test('匯出備份 → 匯入到全新環境還原資料', async ({ page, browser }) => {
+test('匯出備份（下載並分享）→ 匯入到全新環境還原資料', async ({ page, browser }) => {
+  // 測試用的瀏覽器沒有系統分享選單：換成假的，記下收到的檔名
+  await page.addInitScript(`
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async (data) => {
+        window.sharedFileName = data.files[0].name
+      },
+    })
+  `)
   await page.goto('./')
   await openTab(page, '設定')
   await page.getByLabel('身高（cm）').fill('172')
@@ -139,6 +149,8 @@ test('匯出備份 → 匯入到全新環境還原資料', async ({ page, browse
     page.getByRole('button', { name: '匯出備份' }).click(),
   ])
   expect(download.suggestedFilename()).toMatch(/^health-diary-\d{4}-\d{2}-\d{2}\.json$/)
+  await expect(page.getByText('已下載備份檔並分享')).toBeVisible()
+  expect(await page.evaluate('window.sharedFileName')).toBe(download.suggestedFilename())
   const backupPath = await download.path()
 
   // 新的 browser context 沒有任何資料

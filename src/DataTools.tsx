@@ -43,9 +43,8 @@ export function DataTools() {
   async function exportAndReport() {
     const result = await exportBackup()
     const messages = {
-      shared: '已匯出備份',
-      downloaded: '已匯出備份檔',
-      cancelled: '已取消匯出，這次沒有備份',
+      shared: '已下載備份檔並分享',
+      downloaded: '已下載備份檔',
     }
     setStatus(messages[result])
   }

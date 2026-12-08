@@ -38,29 +38,28 @@ afterEach(() => {
 })
 
 describe('exportBackup', () => {
-  it('電腦上下載備份檔，並記下備份時間', async () => {
-    const share = vi.fn(async () => {})
-    stubDevice({ touch: false, share })
-
-    expect(await exportBackup(now)).toBe('downloaded')
-    expect(share).not.toHaveBeenCalled()
-    expect(click).toHaveBeenCalled()
-    expect(await getLastBackupAt()).toBe(now.toISOString())
-  })
-
-  it('手機上用分享選單送出備份檔，檔名帶日期、內容是完整備份', async () => {
+  it('支援分享時先下載，再用分享選單送出；檔名帶日期、內容是完整備份', async () => {
     const share = vi.fn(async (_data: ShareData) => {})
     stubDevice({ touch: true, share })
 
     expect(await exportBackup(now)).toBe('shared')
+    expect(click).toHaveBeenCalled()
     const file = share.mock.calls[0]![0].files![0]!
     expect(file.name).toBe('health-diary-2026-10-31.json')
     expect(JSON.parse(await file.text()).entries).toHaveLength(1)
-    expect(click).not.toHaveBeenCalled()
     expect(await getLastBackupAt()).toBe(now.toISOString())
   })
 
-  it('關掉分享選單不算備份，也不改成下載', async () => {
+  it('電腦上支援分享時也一樣：下載後開分享選單', async () => {
+    const share = vi.fn(async () => {})
+    stubDevice({ touch: false, share })
+
+    expect(await exportBackup(now)).toBe('shared')
+    expect(click).toHaveBeenCalled()
+    expect(share).toHaveBeenCalled()
+  })
+
+  it('關掉分享選單仍算備份，因為已經下載了', async () => {
     stubDevice({
       touch: true,
       share: async () => {
@@ -68,12 +67,12 @@ describe('exportBackup', () => {
       },
     })
 
-    expect(await exportBackup(now)).toBe('cancelled')
-    expect(click).not.toHaveBeenCalled()
-    expect(await getLastBackupAt()).toBeUndefined()
+    expect(await exportBackup(now)).toBe('downloaded')
+    expect(click).toHaveBeenCalledTimes(1)
+    expect(await getLastBackupAt()).toBe(now.toISOString())
   })
 
-  it('瀏覽器拒絕分享時改用下載，備份照樣完成', async () => {
+  it('瀏覽器拒絕分享時不重複下載，備份照樣完成', async () => {
     stubDevice({
       touch: true,
       share: async () => {
@@ -82,14 +81,15 @@ describe('exportBackup', () => {
     })
 
     expect(await exportBackup(now)).toBe('downloaded')
-    expect(click).toHaveBeenCalled()
+    expect(click).toHaveBeenCalledTimes(1)
     expect(await getLastBackupAt()).toBe(now.toISOString())
   })
 
-  it('手機但不支援分享檔案時下載', async () => {
+  it('不支援分享檔案時只下載', async () => {
     stubDevice({ touch: true })
 
     expect(await exportBackup(now)).toBe('downloaded')
     expect(click).toHaveBeenCalled()
+    expect(await getLastBackupAt()).toBe(now.toISOString())
   })
 })

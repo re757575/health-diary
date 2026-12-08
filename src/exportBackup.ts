@@ -9,12 +9,15 @@ import {
 } from '@/data/repository'
 import { serializeBackup } from '@/domain/backup'
 import { toDateString } from '@/domain/form'
-import { shareOrDownload, type ShareResult } from './shareFile'
+import { downloadAndShare, type DownloadAndShareResult } from './shareFile'
 
-/** 備份檔怎麼送出去的；cancelled 是使用者關掉了分享選單，沒有備份 */
-export type ExportResult = ShareResult
+/** 備份檔一定會下載；shared 表示也從分享選單送出去了 */
+export type ExportResult = DownloadAndShareResult
 
-/** 匯出整份資料的備份檔，並記下備份時間（備份提醒依此計算）；使用者取消分享時不算備份 */
+/**
+ * 匯出整份資料的備份檔：先下載到本機，支援分享時再開分享選單（可存到 Google 雲端硬碟等），
+ * 並記下備份時間（備份提醒依此計算）；關掉分享選單仍算備份，因為檔案已經下載了
+ */
 export async function exportBackup(now: Date = new Date()): Promise<ExportResult> {
   const data = {
     entries: await listEntries(),
@@ -28,8 +31,7 @@ export async function exportBackup(now: Date = new Date()): Promise<ExportResult
     type: 'application/json',
   })
 
-  const result = await shareOrDownload(file, '健康日記備份')
-  if (result === 'cancelled') return result
+  const result = await downloadAndShare(file, '健康日記備份')
   await recordBackup(now)
   return result
 }
