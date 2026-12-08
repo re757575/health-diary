@@ -280,6 +280,7 @@ function ReportContent({
             startDate={trends.startDate}
             days={range.days}
             carry={{ carriedIn: trends.weightCarriedIn }}
+            digits={2}
           />
           <TrendChart
             title="睡眠時數趨勢"

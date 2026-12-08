@@ -68,6 +68,14 @@ describe('summarizeReport', () => {
     })
   })
 
+  it('體重變化保留到小數第二位', () => {
+    const summary = summarizeReport([
+      entry('2026-10-01', { weightKg: 70.25 }),
+      entry('2026-10-03', { weightKg: 69.8 }),
+    ])
+    expect(summary.weight?.change).toBe(-0.45)
+  })
+
   it('排便：平均每天幾次（確認沒排便的算 0 次）、硬便與腹瀉的天數；沒記錄的日子不算', () => {
     const summary = summarizeReport([
       entry('2026-10-01', { bowel: [{ bristol: 1 }, { bristol: 4 }] }),

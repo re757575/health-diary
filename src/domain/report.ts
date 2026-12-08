@@ -36,6 +36,8 @@ export function entriesInRange(entries: Entry[], range: ReportRange): Entry[] {
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10
+/** 體重可以填到小數第二位，變化量也保留兩位 */
+const round2 = (n: number) => Math.round(n * 100) / 100
 const average = (values: number[]) => round1(values.reduce((a, b) => a + b, 0) / values.length)
 
 export interface ReportSummary {
@@ -74,7 +76,7 @@ export function summarizeReport(entries: Entry[]): ReportSummary {
       weight: {
         first: weights[0]!,
         last: weights[weights.length - 1]!,
-        change: round1(weights[weights.length - 1]!.kg - weights[0]!.kg),
+        change: round2(weights[weights.length - 1]!.kg - weights[0]!.kg),
       },
     }),
     ...(sleeps.length > 0 && {

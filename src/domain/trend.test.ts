@@ -39,6 +39,16 @@ describe('summarizeSeries', () => {
       average: 70.7,
     })
   })
+
+  it('指定小數位數：體重填到小數第二位時，變化與平均保留兩位', () => {
+    const summary = summarizeSeries([point(0, 70.25), point(5, 70.1), point(9, 69.8)], 2)
+    expect(summary).toEqual({
+      count: 3,
+      latest: point(9, 69.8),
+      change: -0.45,
+      average: 70.05,
+    })
+  })
 })
 
 describe('buildTrends：睡眠時數', () => {

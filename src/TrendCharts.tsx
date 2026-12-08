@@ -83,6 +83,8 @@ interface ChartProps {
   startDate: string
   /** 區間天數（日期軸的長度） */
   days: number
+  /** 摘要的變化量與平均保留幾位小數，預設 1 */
+  digits?: number
   /** 圖下方的補充說明，例如有資料因疑似填錯而沒列入 */
   note?: string
   /**
@@ -104,6 +106,7 @@ export function TrendChart({
   days,
   note,
   carry,
+  digits,
 }: ChartProps) {
   const headingId = useId()
 
@@ -117,7 +120,7 @@ export function TrendChart({
     )
   }
 
-  const summary = summarizeSeries(points)
+  const summary = summarizeSeries(points, digits)
   const chart = buildLineChart({
     points,
     startDate,
@@ -598,6 +601,7 @@ export function TrendCharts({ entries, today, medications = [] }: Props) {
         startDate={trends.startDate}
         days={days}
         carry={{ carriedIn: trends.weightCarriedIn }}
+        digits={2}
       />
       <TrendChart
         title="睡眠時數趨勢"

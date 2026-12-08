@@ -367,7 +367,7 @@ export function EntryForm({
             label="體重（kg）"
             type="number"
             inputMode="decimal"
-            step="0.1"
+            step="0.01"
             min="0"
             rightSection="kg"
             placeholder={previousWeight && `沿用 ${previousWeight.kg}`}

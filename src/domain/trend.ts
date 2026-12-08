@@ -31,10 +31,12 @@ export interface SeriesSummary {
   average?: number
 }
 
-const round1 = (n: number) => Math.round(n * 10) / 10
-
-/** 摘要一條已由舊到新排序的數列 */
-export function summarizeSeries(points: TrendPoint[]): SeriesSummary {
+/**
+ * 摘要一條已由舊到新排序的數列
+ * @param digits 變化量與平均保留的小數位數；體重可以填到小數第二位，用 2
+ */
+export function summarizeSeries(points: TrendPoint[], digits = 1): SeriesSummary {
+  const round = (n: number) => Math.round(n * 10 ** digits) / 10 ** digits
   if (points.length === 0) return { count: 0 }
   const first = points[0]
   const latest = points[points.length - 1]
@@ -42,8 +44,8 @@ export function summarizeSeries(points: TrendPoint[]): SeriesSummary {
   return {
     count: points.length,
     latest,
-    ...(points.length > 1 && { change: round1(latest.value - first.value) }),
-    average: round1(sum / points.length),
+    ...(points.length > 1 && { change: round(latest.value - first.value) }),
+    average: round(sum / points.length),
   }
 }
 
