@@ -2,6 +2,12 @@
 
 本檔案由 [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) 依照 [Conventional Commits](https://www.conventionalcommits.org/) 規範的 commit 訊息自動產生，請勿手動編輯內容，執行 `npm run release` 即可更新。
 
+## [0.1.22](https://github.com/re757575/health-diary/compare/v0.1.21...v0.1.22) (2026-12-08)
+
+### Features
+
+* **backup:** 匯出備份先下載到本機，再開分享選單 ([c4a82f5](https://github.com/re757575/health-diary/commit/c4a82f5fb8d59682e0d81ffaae1aa77009375806))
+* **weight:** 體重可輸入到小數點第二位 ([36200e4](https://github.com/re757575/health-diary/commit/36200e424f4644472f0a2273b41a27cb4e1bc5ff))
 ## [0.1.21](https://github.com/re757575/health-diary/compare/v0.1.20...v0.1.21) (2026-11-05)
 
 ### Bug Fixes
