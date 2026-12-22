@@ -2,6 +2,16 @@
 
 本檔案由 [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) 依照 [Conventional Commits](https://www.conventionalcommits.org/) 規範的 commit 訊息自動產生，請勿手動編輯內容，執行 `npm run release` 即可更新。
 
+## [0.1.24](https://github.com/re757575/health-diary/compare/v0.1.23...v0.1.24) (2026-12-22)
+
+### Features
+
+* **report:** 就醫報告新增睡覺醒來次數趨勢圖 ([2086cfb](https://github.com/re757575/health-diary/commit/2086cfba4d062f7f34da816d96c1fed4477f36c7))
+* **waist:** 腰圍和上次差太多時，儲存前先確認是否打錯 ([c8c3015](https://github.com/re757575/health-diary/commit/c8c3015ee38cccc343a8c7c6a79c15081b535092))
+
+### Bug Fixes
+
+* **prompt:** 修正分析範圍選「全部」無法產生提示詞與就醫紀錄漏列 ([eb8639f](https://github.com/re757575/health-diary/commit/eb8639f9ef0231dbb7b67d75052b651d24de3bfb))
 ## [0.1.23](https://github.com/re757575/health-diary/compare/v0.1.22...v0.1.23) (2026-12-22)
 
 ### Features
