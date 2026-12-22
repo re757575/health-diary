@@ -1107,6 +1107,9 @@ describe('就醫報告', () => {
 
     expect(screen.getByRole('img', { name: /^體重趨勢折線圖，共 2 筆紀錄/ })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: '腰圍趨勢折線圖，共 2 筆紀錄' })).toBeInTheDocument()
+    const awakenings = screen.getByRole('img', { name: '睡覺醒來次數趨勢折線圖，共 1 筆紀錄' })
+    const ticks = [...awakenings.querySelectorAll('.trend-axis[text-anchor="end"]')]
+    expect(ticks.map((t) => t.textContent)).toEqual(['1', '2', '3'])
     const days = screen.getByRole('region', { name: '有狀況的日子' })
     expect(days).toHaveTextContent(`${day(5)}`)
     expect(days).toHaveTextContent('排便：布里斯托 7 型')
@@ -1128,6 +1131,10 @@ describe('就醫報告', () => {
       '（7 天，有紀錄 0 天）',
     )
     expect(screen.getByText('這段期間沒有可以摘要的紀錄。')).toBeInTheDocument()
+    // 腰圍與醒來次數沒填過就不顯示圖
+    expect(screen.getByRole('figure', { name: '體重趨勢' })).toBeInTheDocument()
+    expect(screen.queryByRole('figure', { name: '腰圍趨勢' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('figure', { name: '睡覺醒來次數趨勢' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '列印／存成 PDF' }))
     expect(print).toHaveBeenCalled()

@@ -316,6 +316,20 @@ function ReportContent({
             days={range.days}
             note={suspectSleepNote(trends.suspectSleepDates)}
           />
+          {trends.awakenings.length > 0 && (
+            <TrendChart
+              title="睡覺醒來次數趨勢"
+              subject="睡覺醒來次數"
+              valueHeader="醒來次數"
+              unit="次"
+              emptyText="這段期間沒有睡覺醒來次數的紀錄"
+              seriesClass="series-sleep"
+              points={trends.awakenings}
+              startDate={trends.startDate}
+              days={range.days}
+              integer
+            />
+          )}
           <SymptomChart trend={symptoms} periodText="這段期間" />
         </Section>
 
