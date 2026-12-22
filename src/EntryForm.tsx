@@ -56,6 +56,7 @@ import { ChipChoices } from './ChipChoices'
 import type { DropPosition } from './FoodDragHandle'
 import { MealEditor } from './MealEditor'
 import { PhotoFoodImport } from './PhotoFoodImport'
+import { isSuspectWaist, type DayWaist } from '@/domain/waist'
 import { isSuspectWeight, type DayWeight } from '@/domain/weight'
 import { useStatus } from './useStatus'
 
@@ -79,6 +80,8 @@ interface Props {
   knownFoods?: readonly string[]
   /** 這天之前最近一次量的體重；體重沒填時沿用它，顯示在欄位提示 */
   previousWeight?: DayWeight
+  /** 這天之前最近一次量的腰圍，用來檢查是否打錯 */
+  previousWaist?: DayWaist
 }
 
 /** 各餐備註的提示：寫在哪裡吃、怎麼煮這類食物清單表達不了的事 */
@@ -100,6 +103,7 @@ export function EntryForm({
   knownSymptoms = PRESET_SYMPTOMS,
   knownTags = PRESET_TAGS,
   previousWeight,
+  previousWaist,
   medications = [],
   knownAsNeeded = [],
   foodsByMeal = {},
@@ -168,7 +172,29 @@ export function EntryForm({
     (previousWeight
       ? `體重 ${weightKg} kg 和上次（${previousWeight.measuredOn.slice(5).replace('-', '/')} 的 ${previousWeight.kg} kg）差很多`
       : `體重 ${weightKg} kg 不太像正常的數值`)
-  const pendingConfirm = (isLongSleep && sleepConfirmed) || (isOddWeight && weightConfirmed)
+
+  // 腰圍比照體重：只檢查這次有改的數值，確認過的數值一改就要重新確認
+  const [confirmedWaist, setConfirmedWaist] = useState<string | null>(null)
+  const waistCm = form.waistCm.trim() === '' ? undefined : Number(form.waistCm)
+  const isOddWaist =
+    waistCm !== undefined &&
+    waistCm > 0 &&
+    form.waistCm !== initial.waistCm &&
+    isSuspectWaist(waistCm, previousWaist?.cm)
+  const waistConfirmed = confirmedWaist === form.waistCm
+  const waistWarning =
+    isOddWaist &&
+    (previousWaist
+      ? `腰圍 ${waistCm} cm 和上次（${previousWaist.measuredOn.slice(5).replace('-', '/')} 的 ${previousWaist.cm} cm）差很多`
+      : `腰圍 ${waistCm} cm 不太像正常的數值`)
+
+  // 已經看過警告、再按一次儲存就會寫入的數值
+  const pendingChecks = [
+    isLongSleep && sleepConfirmed && { name: '睡眠', detail: `睡眠 ${hours} 小時` },
+    isOddWeight && weightConfirmed && { name: '體重', detail: `體重 ${weightKg} kg` },
+    isOddWaist && waistConfirmed && { name: '腰圍', detail: `腰圍 ${waistCm} cm` },
+  ].filter((check) => check !== false)
+  const pendingConfirm = pendingChecks.length > 0
 
   // initial 在儲存後會由上層換成剛存的內容，所以存檔後就不再算有修改
   const dirty = !isSameEntry(initial, form)
@@ -268,12 +294,15 @@ export function EntryForm({
     }
     const needSleep = isLongSleep && !sleepConfirmed
     const needWeight = isOddWeight && !weightConfirmed
-    if (needSleep || needWeight) {
+    const needWaist = isOddWaist && !waistConfirmed
+    if (needSleep || needWeight || needWaist) {
       if (needSleep) setConfirmedSleep(sleepKey)
       if (needWeight) setConfirmedWeight(form.weightKg)
+      if (needWaist) setConfirmedWaist(form.waistCm)
       const reasons = [
         needSleep && `睡眠 ${hours} 小時，請確認入睡與起床時間`,
         needWeight && `${weightWarning}，請確認是否打錯`,
+        needWaist && `${waistWarning}，請確認是否打錯`,
       ].filter(Boolean)
       setStatus(`${reasons.join('；')}；沒問題請再按一次儲存`, true)
       return
@@ -292,12 +321,13 @@ export function EntryForm({
 
   /** 有看過警告、待確認的數值時，按鈕寫出要確認的是什麼 */
   function saveLabel(): string {
-    const sleep = isLongSleep && sleepConfirmed
-    const weight = isOddWeight && weightConfirmed
-    if (sleep && weight) return '睡眠與體重確認無誤，儲存'
-    if (sleep) return `睡眠 ${hours} 小時無誤，儲存`
-    if (weight) return `體重 ${weightKg} kg 無誤，儲存`
-    return '儲存'
+    const [first] = pendingChecks
+    if (!first) return '儲存'
+    if (pendingChecks.length === 1) {
+      return first.name === '睡眠' ? `${first.detail}無誤，儲存` : `${first.detail} 無誤，儲存`
+    }
+    const names = pendingChecks.map((check) => check.name)
+    return `${names.slice(0, -1).join('、')}與${names.at(-1)}確認無誤，儲存`
   }
 
   return (
@@ -421,6 +451,11 @@ export function EntryForm({
         {weightWarning && (
           <Text size="sm" c="orange.8" aria-live="polite">
             {weightWarning}，是不是打錯了？
+          </Text>
+        )}
+        {waistWarning && (
+          <Text size="sm" c="orange.8" aria-live="polite">
+            {waistWarning}，是不是打錯了？
           </Text>
         )}
 

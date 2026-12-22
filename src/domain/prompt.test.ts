@@ -329,3 +329,22 @@ describe('餐點', () => {
     expect(prompt).toContain('- 晚餐：外食')
   })
 })
+
+describe('資料品質備註：可能打錯的腰圍', () => {
+  const today = new Date(2026, 9, 31)
+
+  it('和前一次差超過 10% 的腰圍標為疑似填錯，前一次可以在分析期間之外', () => {
+    const history = [entry('2026-09-01', { waistCm: 85 }), entry('2026-10-28', { waistCm: 855 })]
+    expect(buildAnalysisPrompt([history[1]!], { history, today })).toContain(
+      '- 疑似填錯：2026-10-28 腰圍 855 cm（前一次 2026-09-01 是 85 cm），可能是打錯',
+    )
+  })
+
+  it('沒有前一次時，不在合理範圍才標；一般的變化不標', () => {
+    expect(buildAnalysisPrompt([entry('2026-10-28', { waistCm: 8.5 })], { today })).toContain(
+      '- 疑似填錯：2026-10-28 腰圍 8.5 cm（不在一般腰圍的範圍），可能是打錯',
+    )
+    const normal = [entry('2026-10-27', { waistCm: 85 }), entry('2026-10-28', { waistCm: 84 })]
+    expect(buildAnalysisPrompt(normal, { today })).not.toContain('- 疑似填錯')
+  })
+})

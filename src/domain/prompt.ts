@@ -5,6 +5,7 @@ import { SEX_LABELS, ageOn, type Profile } from './profile'
 import { toDateString } from './form'
 import { findLongSleeps, missingFields } from './quality'
 import { describeVisit, visitDetails, visitsDuring, type Visit } from './visit'
+import { findSuspectWaists } from './waist'
 import { findSuspectWeights, weightOn } from './weight'
 
 const INSTRUCTIONS = `你是一位細心的健康數據分析助理。以下是我的每日飲食與健康紀錄，請協助分析：
@@ -104,7 +105,7 @@ function formatDates(dates: string[], max = 5): string {
 }
 
 /**
- * 自動檢查出的資料問題：疑似填錯的睡眠時數，以及漏填的核心欄位。
+ * 自動檢查出的資料問題：疑似填錯的睡眠時數、體重與腰圍，以及漏填的核心欄位。
  * 今天的紀錄可能還在填，不算漏填；沒有任何問題時回傳 undefined
  */
 function formatQuality(entries: Entry[], history: Entry[], today: Date): string | undefined {
@@ -121,6 +122,13 @@ function formatQuality(entries: Entry[], history: Entry[], today: Date): string 
       ? `前一次 ${w.previous.measuredOn} 是 ${w.previous.kg} kg`
       : '不在一般體重的範圍'
     lines.push(`- 疑似填錯：${w.date} 體重 ${w.kg} kg（${basis}），可能是打錯`)
+  }
+
+  for (const w of findSuspectWaists(entries, history)) {
+    const basis = w.previous
+      ? `前一次 ${w.previous.measuredOn} 是 ${w.previous.cm} cm`
+      : '不在一般腰圍的範圍'
+    lines.push(`- 疑似填錯：${w.date} 腰圍 ${w.cm} cm（${basis}），可能是打錯`)
   }
 
   const todayDate = toDateString(today)

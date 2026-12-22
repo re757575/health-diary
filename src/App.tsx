@@ -19,6 +19,7 @@ import { sortFoodsByUsage } from '@/domain/food'
 import { activeMedications, collectAsNeededNames } from '@/domain/medication'
 import { collectTagNames } from '@/domain/tag'
 import { FOLLOW_UP_REMINDER_DAYS, upcomingFollowUps } from '@/domain/visit'
+import { previousWaistBefore } from '@/domain/waist'
 import { weightOn } from '@/domain/weight'
 import { AboutSection } from './AboutSection'
 import { BackupNotice } from './BackupNotice'
@@ -77,6 +78,7 @@ export default function App() {
     () => weightOn(history ?? [], shiftDate(date, -1)),
     [history, date],
   )
+  const previousWaist = useMemo(() => previousWaistBefore(history ?? [], date), [history, date])
   // 同樣包一層物件區分「載入中」與「尚未填寫」
   const profile = useLiveQuery(async () => ({ value: await getProfile() }), [])
   const lastBackup = useLiveQuery(async () => ({ at: await getLastBackupAt() }), [])
@@ -198,6 +200,7 @@ export default function App() {
                   knownSymptoms={symptomNames}
                   knownTags={tagNames}
                   previousWeight={previousWeight}
+                  previousWaist={previousWaist}
                   medications={todaysMedications}
                   knownAsNeeded={asNeededNames}
                   foodsByMeal={foodsByMeal}

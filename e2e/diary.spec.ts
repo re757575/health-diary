@@ -949,3 +949,20 @@ test('拍照 → 縮圖 → 分享給 AI App → 貼上並解析 → 匯入午�
   await page.getByRole('button', { name: '用照片辨識食物' }).click()
   await expect(panel.getByAltText('食物照片預覽')).toHaveCount(0)
 })
+
+test('腰圍和前一次差太多：儲存前先確認，確認後才寫入', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: '前一天', exact: true }).click()
+  await page.getByLabel('腰圍（cm）').fill('85')
+  await page.getByRole('button', { name: '儲存', exact: true }).click()
+  await expect(page.getByText(/已儲存 \d{4}-\d{2}-\d{2} 的紀錄/)).toBeVisible()
+
+  await page.getByRole('button', { name: '後一天', exact: true }).click()
+  await expect(page.getByLabel('腰圍（cm）')).toHaveValue('')
+  await page.getByLabel('腰圍（cm）').fill('855')
+  await expect(page.getByText(/腰圍 855 cm 和上次（.* 的 85 cm）差很多/)).toBeVisible()
+  await page.getByRole('button', { name: '儲存', exact: true }).click()
+  await expect(page.getByText(/請確認是否打錯；沒問題請再按一次儲存/)).toBeVisible()
+  await page.getByRole('button', { name: '腰圍 855 cm 無誤，儲存' }).click()
+  await expect(page.getByText(/已儲存 \d{4}-\d{2}-\d{2} 的紀錄/)).toBeVisible()
+})
