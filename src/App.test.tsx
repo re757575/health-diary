@@ -56,6 +56,37 @@ describe('App', () => {
     expect(await screen.findByText('這段期間沒有紀錄可以分析')).toBeInTheDocument()
   })
 
+  it('分析範圍選「全部」時，很久以前的紀錄、用藥與就醫紀錄都寫進提示詞', async () => {
+    const user = userEvent.setup()
+    await db.entries.add({ date: '2020-01-02', weightKg: 65, meals: [], bowel: [] })
+    await db.medications.add({ id: 'm1', name: '維他命 D', startDate: '2019-12-01' })
+    await db.visits.add({ id: 'v1', date: '2020-01-02', facility: '安心診所' })
+    render(<App />)
+
+    await openTab(user, '設定')
+    await user.selectOptions(await screen.findByLabelText('分析範圍'), '全部')
+    await user.click(screen.getByRole('button', { name: '產生 AI 提示詞' }))
+
+    const prompt = await screen.findByLabelText<HTMLTextAreaElement>('提示詞')
+    expect(prompt.value).toContain('## 2020-01-02')
+    expect(prompt.value).toContain('維他命 D：2019-12-01 起')
+    expect(prompt.value).toContain('安心診所')
+  })
+
+  it('今天看診但還沒填每日紀錄時，提示詞也列入這次看診', async () => {
+    const user = userEvent.setup()
+    const today = toDateString(new Date())
+    await db.entries.add({ date: shiftDate(today, -1), weightKg: 65, meals: [], bowel: [] })
+    await db.visits.add({ id: 'v1', date: today, facility: '安心診所' })
+    render(<App />)
+
+    await openTab(user, '設定')
+    await user.click(await screen.findByRole('button', { name: '產生 AI 提示詞' }))
+
+    const prompt = await screen.findByLabelText<HTMLTextAreaElement>('提示詞')
+    expect(prompt.value).toContain(`## ${today} 安心診所`)
+  })
+
   it('匯入備份後出現在歷史紀錄', async () => {
     const user = userEvent.setup()
     render(<App />)

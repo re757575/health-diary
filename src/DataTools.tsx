@@ -11,7 +11,7 @@ import {
   listVisits,
 } from '@/data/repository'
 import { describeLastBackup, parseBackup, previewImport, type BackupData } from '@/domain/backup'
-import { buildAnalysisPrompt, recentEntries } from '@/domain/prompt'
+import { analysisStartDate, buildAnalysisPrompt, recentEntries } from '@/domain/prompt'
 import { exportBackup } from './exportBackup'
 import { Section } from './Section'
 import { Status } from './Status'
@@ -91,7 +91,8 @@ export function DataTools() {
 
   async function generatePrompt() {
     const history = await listEntries()
-    const entries = recentEntries(history, days, new Date())
+    const today = new Date()
+    const entries = recentEntries(history, days, today)
     if (entries.length === 0) {
       setPrompt('')
       setStatus('這段期間沒有紀錄可以分析', true)
@@ -102,6 +103,8 @@ export function DataTools() {
       medications: await listMedications(),
       visits: await listVisits(),
       profile: await getProfile(),
+      startDate: analysisStartDate(days, today),
+      today,
       history,
     })
     setPrompt(text)

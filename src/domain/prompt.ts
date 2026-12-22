@@ -92,10 +92,18 @@ function formatEntry(entry: Entry, history: Entry[], medicationNames: Map<string
   return lines.join('\n')
 }
 
-/** 取 `today` 往前算 `days` 天（含今天）內的紀錄 */
+/**
+ * 分析範圍的起始日：`today` 往前算 `days` 天（含今天）。
+ * `days` 是 Infinity 代表全部，算不出日期，回傳空字串（排在任何日期之前）
+ */
+export function analysisStartDate(days: number, today: Date): string {
+  if (days === Infinity) return ''
+  return toDateString(new Date(today.getFullYear(), today.getMonth(), today.getDate() - (days - 1)))
+}
+
+/** 取 `today` 往前算 `days` 天（含今天）內的紀錄；`days` 是 Infinity 代表全部 */
 export function recentEntries(entries: Entry[], days: number, today: Date): Entry[] {
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (days - 1))
-  const startDate = toDateString(start)
+  const startDate = analysisStartDate(days, today)
   return entries.filter((e) => e.date >= startDate)
 }
 
@@ -199,7 +207,13 @@ export interface PromptOptions {
   conditions?: Condition[]
   /** 基本資料；全部沒填就不會加上「基本資料」段落 */
   profile?: Profile
-  /** 計算年齡的基準日，預設為現在 */
+  /**
+   * 使用者選的分析範圍起始日（analysisStartDate）。有給時，就醫紀錄列出這天到今天的看診，
+   * 不受限於每日紀錄的頭尾：今天看了診但還沒填每日紀錄，也要讓 AI 知道。
+   * 沒給就以第一筆到最後一筆每日紀錄為範圍
+   */
+  startDate?: string
+  /** 計算年齡與分析範圍結束日的基準，預設為現在 */
   today?: Date
   /**
    * 全部紀錄（不只要分析的期間），當天沒量體重時從這裡找之前最近一次的數值；
@@ -219,6 +233,7 @@ export function buildAnalysisPrompt(
     medications = [],
     visits = [],
     profile,
+    startDate,
     today = new Date(),
     history = entries,
   }: PromptOptions = {},
@@ -232,7 +247,9 @@ export function buildAnalysisPrompt(
   const last = sorted[sorted.length - 1].date
   const range = `${first} ～ ${last}（共 ${sorted.length} 天有紀錄）`
   const medicationSection = formatMedications(medicationsDuring(medications, first, last))
-  const visitSection = formatVisits(visitsDuring(visits, first, last))
+  const todayDate = toDateString(today)
+  const visitsEnd = startDate !== undefined && todayDate > last ? todayDate : last
+  const visitSection = formatVisits(visitsDuring(visits, startDate ?? first, visitsEnd))
   return [
     INSTRUCTIONS,
     ...(profileSection ? [profileSection] : []),

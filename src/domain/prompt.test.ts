@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Entry } from './entry'
-import { buildAnalysisPrompt, recentEntries } from './prompt'
+import { analysisStartDate, buildAnalysisPrompt, recentEntries } from './prompt'
 
 const entry = (date: string, extra: Partial<Entry> = {}): Entry => ({
   date,
@@ -25,6 +25,12 @@ describe('recentEntries', () => {
     expect(
       recentEntries([entry('2026-10-31'), entry('2026-10-30')], 3, nov).map((e) => e.date),
     ).toEqual(['2026-10-31'])
+  })
+
+  it('天數是 Infinity（全部）時，再久以前的紀錄都保留', () => {
+    expect(
+      recentEntries([entry('1999-01-01'), ...entries], Infinity, today).map((e) => e.date),
+    ).toEqual(['1999-01-01', '2026-10-21', '2026-10-22', '2026-10-28'])
   })
 })
 
@@ -299,6 +305,27 @@ describe('就醫紀錄', () => {
     )
     expect(prompt).not.toContain('台大醫院')
     expect(prompt.indexOf('# 就醫紀錄')).toBeLessThan(prompt.indexOf('# 每日紀錄'))
+  })
+
+  it('有給分析範圍時，列出範圍起始日到今天的看診，不受每日紀錄的頭尾限制', () => {
+    const today = new Date(2026, 9, 31)
+    const at = (id: string, date: string) => ({ id, date, facility: `${date} 診所` })
+    const visits = [
+      at('a', '2026-10-24'),
+      at('b', '2026-10-25'),
+      at('c', '2026-10-31'),
+      at('d', '2026-11-01'),
+    ]
+    const listed = (days: number) => {
+      const prompt = buildAnalysisPrompt([entry('2026-10-28')], {
+        visits,
+        today,
+        startDate: analysisStartDate(days, today),
+      })
+      return visits.filter((v) => prompt.includes(v.facility)).map((v) => v.id)
+    }
+    expect(listed(7)).toEqual(['b', 'c'])
+    expect(listed(Infinity)).toEqual(['a', 'b', 'c'])
   })
 
   it('期間內沒有看診時不加這一段', () => {
