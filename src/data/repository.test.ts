@@ -149,9 +149,9 @@ describe('症狀項目與資料庫升版', () => {
     expect((await getEntry('2026-10-28'))?.symptomItems).toEqual(symptomItems)
   })
 
-  it('資料庫版本是 8（v7 新增常吃的食物清單，v8 新增就醫紀錄）', () => {
+  it('資料庫版本是 9（v8 新增就醫紀錄，v9 新增腰圍與醒來次數）', () => {
     // Dexie 內部版本是宣告的 10 倍；verno 回傳宣告的版本
-    expect(db.verno).toBe(8)
+    expect(db.verno).toBe(9)
   })
 
   it('v2 時代存的舊資料升版後仍在，沒有症狀項目', async () => {

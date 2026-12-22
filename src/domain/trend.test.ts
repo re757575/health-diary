@@ -222,3 +222,20 @@ describe('buildTrends：體重沿用進區間', () => {
     expect(trends.weightCarriedIn).toEqual({ kg: 71, measuredOn: '2026-09-20' })
   })
 })
+
+describe('buildTrends：腰圍', () => {
+  it('只收有量的日子，不補值', () => {
+    const trends = buildTrends(
+      [
+        entry('2026-10-26', { waistCm: 86 }),
+        entry('2026-10-27'),
+        entry('2026-10-28', { waistCm: 85.5 }),
+      ],
+      today,
+    )
+    expect(trends.waist.map((p) => [p.date, p.value])).toEqual([
+      ['2026-10-26', 86],
+      ['2026-10-28', 85.5],
+    ])
+  })
+})

@@ -19,6 +19,8 @@ test('記錄一天 → 重新整理仍在 → 產生 AI 提示詞', async ({ pag
 
   // 體重可以填到小數第二位
   await page.getByLabel('體重（kg）').fill('70.25')
+  await page.getByLabel('腰圍（cm）').fill('85.5')
+  await page.getByLabel('睡覺醒來（次）').fill('2')
   await page.getByLabel('入睡時間').fill('23:30')
   await page.getByLabel('起床時間').fill('07:00')
   await addFood(page, '早餐', '燕麥奶')
@@ -55,13 +57,17 @@ test('記錄一天 → 重新整理仍在 → 產生 AI 提示詞', async ({ pag
 
   await openTab(page, '趨勢')
   await expect(
-    page.getByRole('region', { name: '歷史紀錄' }).getByText('70.25 kg · 睡 7.5 小時'),
+    page
+      .getByRole('region', { name: '歷史紀錄' })
+      .getByText('70.25 kg · 腰圍 85.5 cm · 睡 7.5 小時 · 醒來 2 次'),
   ).toBeVisible()
 
   await openTab(page, '設定')
   await page.getByRole('button', { name: '產生 AI 提示詞' }).click()
   const prompt = page.getByLabel('提示詞')
   await expect(prompt).toContainText('體重：70.25 kg')
+  await expect(prompt).toContainText('腰圍：85.5 cm')
+  await expect(prompt).toContainText('中途醒來 2 次')
   await expect(prompt).toContainText('早餐：燕麥奶 1 份、香蕉 1 份')
   await expect(prompt).toContainText('布里斯托 4 型')
   // 重新整理後取消的是畫面上的選取，已儲存的紀錄不受影響

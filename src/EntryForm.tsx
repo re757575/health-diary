@@ -375,6 +375,16 @@ export function EntryForm({
             onChange={(e) => set('weightKg', e.target.value)}
           />
           <TextInput
+            label="腰圍（cm）"
+            type="number"
+            inputMode="decimal"
+            step="0.1"
+            min="0"
+            rightSection="cm"
+            value={form.waistCm}
+            onChange={(e) => set('waistCm', e.target.value)}
+          />
+          <TextInput
             label="飲水（ml）"
             type="number"
             inputMode="numeric"
@@ -432,6 +442,16 @@ export function EntryForm({
             nowLabel="填入現在時刻：起床"
             value={form.wakeTime}
             onChange={(v) => set('wakeTime', v)}
+          />
+          <TextInput
+            label="睡覺醒來（次）"
+            type="number"
+            inputMode="numeric"
+            step="1"
+            min="0"
+            rightSection="次"
+            value={form.awakenings}
+            onChange={(e) => set('awakenings', e.target.value)}
           />
         </div>
         {hours !== undefined && (

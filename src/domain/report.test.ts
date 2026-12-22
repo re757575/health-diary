@@ -68,6 +68,21 @@ describe('summarizeReport', () => {
     })
   })
 
+  it('腰圍看第一次與最後一次量的；醒來次數只平均有填的晚上，0 次也算', () => {
+    const summary = summarizeReport([
+      entry('2026-10-01', { waistCm: 86.2, sleep: { awakenings: 3 } }),
+      entry('2026-10-02', { sleep: { quality: 3 } }),
+      entry('2026-10-03', { waistCm: 85.5, sleep: { awakenings: 0 } }),
+    ])
+    expect(summary.waist).toEqual({
+      first: { date: '2026-10-01', cm: 86.2 },
+      last: { date: '2026-10-03', cm: 85.5 },
+      change: -0.7,
+    })
+    expect(summary.awakenings).toEqual({ nights: 2, average: 1.5 })
+    expect(summarizeReport([entry('2026-10-01')])).toEqual({ recordedDays: 1 })
+  })
+
   it('體重變化保留到小數第二位', () => {
     const summary = summarizeReport([
       entry('2026-10-01', { weightKg: 70.25 }),

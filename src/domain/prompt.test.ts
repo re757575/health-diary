@@ -44,6 +44,19 @@ describe('buildAnalysisPrompt', () => {
     expect(prompt.indexOf('## 2026-10-26')).toBeLessThan(prompt.indexOf('## 2026-10-28'))
   })
 
+  it('輸出腰圍與醒來次數；只填次數也會列出睡眠', () => {
+    const prompt = buildAnalysisPrompt([
+      entry('2026-10-28', {
+        waistCm: 85.5,
+        sleep: { bedtime: '23:30', wakeTime: '07:00', quality: 4, awakenings: 2 },
+      }),
+      entry('2026-10-29', { sleep: { awakenings: 0 } }),
+    ])
+    expect(prompt).toContain('- 腰圍：85.5 cm')
+    expect(prompt).toContain('共 7.5 小時，中途醒來 2 次，品質 4/5')
+    expect(prompt).toContain('- 睡眠：中途醒來 0 次')
+  })
+
   it('輸出體重、睡眠時數、餐點與排便', () => {
     const prompt = buildAnalysisPrompt([
       entry('2026-10-28', {

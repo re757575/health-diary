@@ -72,7 +72,9 @@ export function HistoryList({ entries, editingDate, onEdit }: Props) {
                   <Text size="sm" c="dimmed">
                     {[
                       entry.weightKg !== undefined && `${entry.weightKg} kg`,
+                      entry.waistCm !== undefined && `腰圍 ${entry.waistCm} cm`,
                       hours !== undefined && `睡 ${hours} 小時`,
+                      entry.sleep?.awakenings !== undefined && `醒來 ${entry.sleep.awakenings} 次`,
                     ]
                       .filter(Boolean)
                       .join(' · ') || '只有文字紀錄'}

@@ -417,3 +417,41 @@ describe('TrendCharts：固定用藥', () => {
     )
   })
 })
+
+describe('腰圍趨勢', () => {
+  it('畫出有量的日子與區間變化，資料表列出數值', () => {
+    render(
+      <TrendCharts
+        entries={[entry('2026-10-10', { waistCm: 86.2 }), entry('2026-10-28', { waistCm: 85.5 })]}
+        today={today}
+      />,
+    )
+    const figure = screen.getByRole('figure', { name: '腰圍趨勢' })
+    expect(figure).toHaveTextContent('最新 85.5 cm（10/28）')
+    expect(figure).toHaveTextContent('區間變化 −0.7 cm')
+    expect(
+      within(figure).getByRole('img', { name: '腰圍趨勢折線圖，共 2 筆紀錄' }),
+    ).toBeInTheDocument()
+    expect(within(figure).getByRole('table', { name: '腰圍資料表' })).toHaveTextContent('86.2 cm')
+  })
+})
+
+describe('睡覺醒來次數趨勢', () => {
+  it('0 次也列入，刻度只有整數且不低於 0', () => {
+    render(
+      <TrendCharts
+        entries={[
+          entry('2026-10-26', { sleep: { awakenings: 0 } }),
+          entry('2026-10-27', { sleep: { quality: 4 } }),
+          entry('2026-10-28', { sleep: { awakenings: 2 } }),
+        ]}
+        today={today}
+      />,
+    )
+    const figure = screen.getByRole('figure', { name: '睡覺醒來次數趨勢' })
+    expect(figure).toHaveTextContent('最新 2 次（10/28） · 區間變化 +2 次 · 平均 1 次')
+    const chart = within(figure).getByRole('img', { name: '睡覺醒來次數趨勢折線圖，共 2 筆紀錄' })
+    const ticks = [...chart.querySelectorAll('.trend-axis[text-anchor="end"]')]
+    expect(ticks.map((t) => t.textContent)).toEqual(['0', '1', '2'])
+  })
+})

@@ -74,7 +74,7 @@ describe('備份匯出入', () => {
     }
     const text = serializeBackup(data)
     expect(JSON.parse(text).version).toBe(BACKUP_VERSION)
-    expect(BACKUP_VERSION).toBe(7)
+    expect(BACKUP_VERSION).toBe(8)
     expect(parseBackup(text)).toEqual({
       ok: true,
       medications: [],
@@ -306,6 +306,23 @@ describe('備份：就醫紀錄', () => {
       entries: [],
     })
     expect(parseBackup(v6)).toMatchObject({ ok: true, visits: [] })
+  })
+
+  it('v8：腰圍與醒來次數匯出後再匯入不會掉，v7 備份沒有這些欄位也能匯入', () => {
+    const entries = [entry('2026-10-28', { waistCm: 85.5, sleep: { quality: 3, awakenings: 0 } })]
+    expect(parseBackup(serializeBackup({ entries, conditions: [] }))).toMatchObject({
+      ok: true,
+      entries,
+    })
+
+    const old = [entry('2026-10-28', { weightKg: 70, sleep: { quality: 3 } })]
+    const v7 = JSON.stringify({
+      app: 'health-diary',
+      version: 7,
+      exportedAt: '2026-10-31T00:00:00.000Z',
+      entries: old,
+    })
+    expect(parseBackup(v7)).toMatchObject({ ok: true, entries: old })
   })
 
   it('就醫紀錄有任何一筆不合法就整份拒絕', () => {

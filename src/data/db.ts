@@ -83,6 +83,17 @@ class HealthDiaryDb extends Dexie {
       foods: 'name',
       visits: 'id',
     })
+    // v9：紀錄新增選填的 waistCm（腰圍）與 sleep.awakenings（睡眠中醒來次數）。
+    // 沒有新資料表或索引，舊資料不需要轉換
+    this.version(9).stores({
+      entries: 'date',
+      conditions: 'id',
+      profile: 'id',
+      meta: 'key',
+      medications: 'id',
+      foods: 'name',
+      visits: 'id',
+    })
   }
 }
 

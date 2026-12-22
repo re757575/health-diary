@@ -91,6 +91,8 @@ const sleepSchema = z.object({
   wakeTime: z.string().regex(HHMM).optional(),
   /** 自評睡眠品質 1（很差）～ 5（很好） */
   quality: z.number().int().min(1).max(5).optional(),
+  /** 睡著後醒來幾次，0 代表一覺到天亮（v9 新增） */
+  awakenings: z.number().int().nonnegative().optional(),
 })
 
 /** 症狀嚴重程度：1 輕、2 中、3 重 */
@@ -115,6 +117,8 @@ const symptomItemSchema = z.object({
 export const entrySchema = z.object({
   date: z.string().regex(DATE),
   weightKg: z.number().positive().optional(),
+  /** 腰圍（公分，v9 新增） */
+  waistCm: z.number().positive().optional(),
   sleep: sleepSchema.optional(),
   meals: z.array(mealSchema),
   bowel: z.array(bowelSchema),

@@ -1,4 +1,4 @@
-import type { FormValues } from '@/domain/form'
+import { emptyForm, type FormValues } from '@/domain/form'
 
 /**
  * 每日紀錄表單還沒儲存的內容（草稿），依日期各存一份。
@@ -35,12 +35,12 @@ function writeAll(drafts: Record<string, Draft>) {
   }
 }
 
-/** 某天的草稿；格式不對（例如舊版留下的）當作沒有 */
+/** 某天的草稿；格式不對（例如舊版留下的）當作沒有。舊版草稿缺少後來新增的欄位，補成沒填 */
 export function loadDraft(date: string): Draft | undefined {
   const draft = readAll()[date]
-  if (!draft || typeof draft.form !== 'object' || typeof draft.savedAt !== 'string')
+  if (!draft?.form || typeof draft.form !== 'object' || typeof draft.savedAt !== 'string')
     return undefined
-  return draft
+  return { ...draft, form: { ...emptyForm(date), ...draft.form } }
 }
 
 export function saveDraft(form: FormValues, now: Date = new Date()): void {

@@ -347,6 +347,26 @@ describe('formToEntry', () => {
   })
 })
 
+describe('腰圍與睡覺醒來次數', () => {
+  it('轉成數字並能還原；0 次是有效的紀錄，不會當成沒填', () => {
+    const form = { ...emptyForm('2026-10-28'), waistCm: '85.5', awakenings: '0' }
+    const entry = entrySchema.parse(formToEntry(form))
+    expect(entry.waistCm).toBe(85.5)
+    expect(entry.sleep?.awakenings).toBe(0)
+    expect(entryToForm(entry)).toEqual(form)
+  })
+
+  it('沒填就省略；次數不接受小數與負數', () => {
+    const empty = formToEntry(emptyForm('2026-10-28'))
+    expect(empty.waistCm).toBeUndefined()
+    expect(empty.sleep).toBeUndefined()
+    for (const awakenings of ['1.5', '-1']) {
+      const entry = formToEntry({ ...emptyForm('2026-10-28'), awakenings })
+      expect(entrySchema.safeParse(entry).success).toBe(false)
+    }
+  })
+})
+
 describe('運動與狀況標籤', () => {
   it('沒填運動、沒選標籤時，Entry 不帶這兩個欄位', () => {
     const entry = formToEntry(emptyForm('2026-10-28'))

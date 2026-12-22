@@ -73,6 +73,7 @@ textarea.mantine-Textarea-input {
 /* 趨勢圖：系列色取自類別色票的槽 1（體重）與槽 2（睡眠），深色模式用同色票的深色階 */
 :root {
   --series-weight: #2a78d6;
+  --series-waist: #1b8a9a;
   --series-sleep: #eb6834;
   --series-symptom: #7a5ccf;
   --series-mood: #2f9e6e;
@@ -81,6 +82,7 @@ textarea.mantine-Textarea-input {
 @media (prefers-color-scheme: dark) {
   :root {
     --series-weight: #3987e5;
+    --series-waist: #2f9fb0;
     --series-sleep: #d95926;
     --series-symptom: #9b7be0;
     --series-mood: #45b383;
@@ -127,6 +129,10 @@ textarea.mantine-Textarea-input {
 
 .series-weight {
   --series: var(--series-weight);
+}
+
+.series-waist {
+  --series: var(--series-waist);
 }
 
 .series-sleep {

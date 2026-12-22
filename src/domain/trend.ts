@@ -16,8 +16,12 @@ export interface Trends {
   weight: TrendPoint[]
   /** 區間開始前最後一次量的體重；區間開頭沒量的日子沿用它（體重沒量視為維持上一次） */
   weightCarriedIn?: DayWeight
+  /** 腰圍（公分），只有實際量的日子 */
+  waist: TrendPoint[]
   /** 睡眠時數的點；超過 12 小時的多半是填錯，不收 */
   sleepHours: TrendPoint[]
+  /** 睡眠中醒來幾次，只有填了次數的日子（0 次也算） */
+  awakenings: TrendPoint[]
   /** 因睡眠時數超過 12 小時而沒有列入的日期，由舊到新 */
   suspectSleepDates: string[]
 }
@@ -73,7 +77,7 @@ export function recentWindow(entries: Entry[], today: Date, days: number) {
 }
 
 /**
- * 整理最近 `days` 天（含 `today`）的體重與睡眠時數趨勢。
+ * 整理最近 `days` 天（含 `today`）的體重、腰圍、睡眠時數與醒來次數趨勢。
  * 沒有紀錄的日子不補值，只回傳有資料的點。
  */
 export function buildTrends(entries: Entry[], today: Date, days = 30): Trends {
@@ -94,10 +98,12 @@ export function buildTrends(entries: Entry[], today: Date, days = 30): Trends {
     days,
     weight: toPoints((e) => e.weightKg),
     weightCarriedIn: weightOn(entries, shiftDate(startDate, -1)),
+    waist: toPoints((e) => e.waistCm),
     sleepHours: toPoints((e) => {
       const hours = sleepHours(e.sleep)
       return hours !== undefined && hours <= LONG_SLEEP_HOURS ? hours : undefined
     }),
+    awakenings: toPoints((e) => e.sleep?.awakenings),
     suspectSleepDates: inWindow
       .filter((e) => (sleepHours(e.sleep) ?? 0) > LONG_SLEEP_HOURS)
       .map((e) => e.date),

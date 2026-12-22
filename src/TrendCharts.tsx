@@ -85,6 +85,8 @@ interface ChartProps {
   days: number
   /** 摘要的變化量與平均保留幾位小數，預設 1 */
   digits?: number
+  /** 次數這類整數的數列：y 軸刻度只用整數 */
+  integer?: boolean
   /** 圖下方的補充說明，例如有資料因疑似填錯而沒列入 */
   note?: string
   /**
@@ -107,6 +109,7 @@ export function TrendChart({
   note,
   carry,
   digits,
+  integer,
 }: ChartProps) {
   const headingId = useId()
 
@@ -127,6 +130,7 @@ export function TrendChart({
     days,
     box: BOX,
     carry: carry && { carriedIn: carry.carriedIn?.kg },
+    integer,
   })
   const { right, bottom, left } = BOX.margin
   const plotBottom = BOX.height - bottom
@@ -604,6 +608,17 @@ export function TrendCharts({ entries, today, medications = [] }: Props) {
         digits={2}
       />
       <TrendChart
+        title="腰圍趨勢"
+        subject="腰圍"
+        valueHeader="腰圍"
+        unit="cm"
+        emptyText={`${periodText}還沒有腰圍紀錄`}
+        seriesClass="series-waist"
+        points={trends.waist}
+        startDate={trends.startDate}
+        days={days}
+      />
+      <TrendChart
         title="睡眠時數趨勢"
         subject="睡眠時數"
         valueHeader="睡眠時數"
@@ -614,6 +629,18 @@ export function TrendCharts({ entries, today, medications = [] }: Props) {
         startDate={trends.startDate}
         days={days}
         note={suspectSleepNote(trends.suspectSleepDates)}
+      />
+      <TrendChart
+        title="睡覺醒來次數趨勢"
+        subject="睡覺醒來次數"
+        valueHeader="醒來次數"
+        unit="次"
+        emptyText={`${periodText}還沒有睡覺醒來次數的紀錄`}
+        seriesClass="series-sleep"
+        points={trends.awakenings}
+        startDate={trends.startDate}
+        days={days}
+        integer
       />
       <DailyChart daily={daily} periodText={periodText} />
       <MedicationChart items={medicationTrend} periodText={periodText} />

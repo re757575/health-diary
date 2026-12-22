@@ -24,9 +24,12 @@ export interface BowelFormValues {
 export interface FormValues {
   date: string
   weightKg: string
+  waistCm: string
   bedtime: string
   wakeTime: string
   sleepQuality: string
+  /** 睡眠中醒來幾次 */
+  awakenings: string
   meals: Record<MealType, MealFormValues>
   bowel: BowelFormValues[]
   /** 確認當天沒有排便；有排便紀錄時不算數 */
@@ -219,9 +222,11 @@ export function emptyForm(date: string): FormValues {
   return {
     date,
     weightKg: '',
+    waistCm: '',
     bedtime: '',
     wakeTime: '',
     sleepQuality: '',
+    awakenings: '',
     meals: { breakfast: emptyMeal(), lunch: emptyMeal(), dinner: emptyMeal(), snack: emptyMeal() },
     bowel: [],
     noBowel: false,
@@ -252,12 +257,14 @@ export function formToEntry(form: FormValues): Entry {
     bedtime: toText(form.bedtime),
     wakeTime: toText(form.wakeTime),
     quality: toNumber(form.sleepQuality),
+    awakenings: toNumber(form.awakenings),
   }
   const hasSleep = Object.values(sleep).some((v) => v !== undefined)
 
   return {
     date: form.date,
     weightKg: toNumber(form.weightKg),
+    waistCm: toNumber(form.waistCm),
     sleep: hasSleep ? sleep : undefined,
     meals: MEAL_TYPES.flatMap((type) => {
       const { items, note } = form.meals[type]
@@ -309,9 +316,11 @@ export function entryToForm(entry: Entry): FormValues {
   return {
     ...form,
     weightKg: str(entry.weightKg),
+    waistCm: str(entry.waistCm),
     bedtime: entry.sleep?.bedtime ?? '',
     wakeTime: entry.sleep?.wakeTime ?? '',
     sleepQuality: str(entry.sleep?.quality),
+    awakenings: str(entry.sleep?.awakenings),
     bowel: entry.bowel.map((b) => ({
       time: b.time ?? '',
       bristol: str(b.bristol),

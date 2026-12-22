@@ -9,7 +9,7 @@ import { findSuspectWeights, weightOn } from './weight'
 
 const INSTRUCTIONS = `你是一位細心的健康數據分析助理。以下是我的每日飲食與健康紀錄，請協助分析：
 
-1. 找出飲食、睡眠、排便、體重、用藥、心情／症狀之間可能的關聯與規律（例如某些食物後隔天的排便或症狀變化）。症狀後括號內的輕／中／重是我自評的嚴重程度。若有提供「基本資料」、「已知疾病」、「固定服用的藥物與保健食品」與「就醫紀錄」，請納入考量（就醫紀錄的診斷與醫囑是醫師的意見，請以此為準，不要和醫師的判斷矛盾）。
+1. 找出飲食、睡眠、排便、體重、腰圍、用藥、心情／症狀之間可能的關聯與規律（例如某些食物後隔天的排便或症狀變化）。症狀後括號內的輕／中／重是我自評的嚴重程度。若有提供「基本資料」、「已知疾病」、「固定服用的藥物與保健食品」與「就醫紀錄」，請納入考量（就醫紀錄的診斷與醫囑是醫師的意見，請以此為準，不要和醫師的判斷矛盾）。
 2. 指出值得留意的異常或趨勢，並說明你判斷的依據（引用日期與數值）。
 3. 資料不足以下結論的地方請明說，不要臆測。
 4. 提出可以進一步追蹤或調整的具體建議，以及需要補充記錄的項目。
@@ -33,13 +33,21 @@ function formatEntry(entry: Entry, history: Entry[], medicationNames: Map<string
     }
   }
 
+  if (entry.waistCm !== undefined) lines.push(`- 腰圍：${entry.waistCm} cm`)
+
   const hours = sleepHours(entry.sleep)
-  if (entry.sleep && (hours !== undefined || entry.sleep.quality !== undefined)) {
+  if (
+    entry.sleep &&
+    (hours !== undefined ||
+      entry.sleep.quality !== undefined ||
+      entry.sleep.awakenings !== undefined)
+  ) {
     const parts: string[] = []
     if (entry.sleep.bedtime && entry.sleep.wakeTime) {
       parts.push(`${entry.sleep.bedtime} 入睡、${entry.sleep.wakeTime} 起床`)
     }
     if (hours !== undefined) parts.push(`共 ${hours} 小時`)
+    if (entry.sleep.awakenings !== undefined) parts.push(`中途醒來 ${entry.sleep.awakenings} 次`)
     if (entry.sleep.quality !== undefined) parts.push(`品質 ${entry.sleep.quality}/5`)
     lines.push(`- 睡眠：${parts.join('，')}`)
   }

@@ -13,10 +13,10 @@ export const BACKUP_APP = 'health-diary'
  * v1 只有 entries；v2 新增 conditions 與 profile；v3 的紀錄多了 symptomItems（症狀與嚴重程度）、exerciseMinutes 與 tags；
  * v4 的紀錄多了 noBowel（確認當天沒有排便）；v5 新增 medications（固定用藥），紀錄多了 missedMedications 與 asNeededMedications；
  * v6 新增 foods（常吃的食物清單），餐點改成一項項的食物與份量（舊版的文字餐點匯入時會自動拆開）；
- * v7 新增 visits（就醫紀錄）。
+ * v7 新增 visits（就醫紀錄）；v8 的紀錄多了 waistCm（腰圍）與 sleep.awakenings（睡眠中醒來次數）。
  * 匯入時各版本都接受：舊備份沒有的欄位都是選填
  */
-export const BACKUP_VERSION = 7
+export const BACKUP_VERSION = 8
 
 const backupSchema = z.object({
   app: z.literal(BACKUP_APP),
@@ -28,6 +28,7 @@ const backupSchema = z.object({
     z.literal(5),
     z.literal(6),
     z.literal(7),
+    z.literal(8),
   ]),
   exportedAt: z.string(),
   entries: z.array(entrySchema),

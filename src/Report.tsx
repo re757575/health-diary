@@ -159,9 +159,17 @@ function ReportContent({
       label: '體重',
       value: `${summary.weight.first.kg} → ${summary.weight.last.kg} kg（${formatChange(summary.weight.change)} kg，${shortDate(summary.weight.first.date)}～${shortDate(summary.weight.last.date)}）`,
     },
+    summary.waist && {
+      label: '腰圍',
+      value: `${summary.waist.first.cm} → ${summary.waist.last.cm} cm（${formatChange(summary.waist.change)} cm，${shortDate(summary.waist.first.date)}～${shortDate(summary.waist.last.date)}）`,
+    },
     summary.sleep && {
       label: '睡眠',
       value: `平均 ${summary.sleep.averageHours} 小時（${summary.sleep.nights} 晚），睡不到 6.5 小時 ${summary.sleep.shortNights} 晚`,
+    },
+    summary.awakenings && {
+      label: '睡覺醒來',
+      value: `平均每晚 ${summary.awakenings.average} 次（${summary.awakenings.nights} 晚有記錄）`,
     },
     summary.mood && {
       label: '心情',
@@ -282,6 +290,20 @@ function ReportContent({
             carry={{ carriedIn: trends.weightCarriedIn }}
             digits={2}
           />
+          {/* 不是每個人都量腰圍，沒量過就不佔報告的版面 */}
+          {trends.waist.length > 0 && (
+            <TrendChart
+              title="腰圍趨勢"
+              subject="腰圍"
+              valueHeader="腰圍"
+              unit="cm"
+              emptyText="這段期間沒有腰圍紀錄"
+              seriesClass="series-waist"
+              points={trends.waist}
+              startDate={trends.startDate}
+              days={range.days}
+            />
+          )}
           <TrendChart
             title="睡眠時數趨勢"
             subject="睡眠時數"

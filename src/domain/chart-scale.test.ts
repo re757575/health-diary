@@ -163,3 +163,15 @@ describe('tickDayIndexes', () => {
     expect(tickDayIndexes(365)).toEqual([59, 120, 181, 242, 303, 364])
   })
 })
+
+describe('niceTicks：整數刻度', () => {
+  it.each([
+    [0, 0, [0, 1]],
+    [2, 2, [1, 2, 3]],
+    [0, 1, [0, 1]],
+    [0, 3, [0, 1, 2, 3]],
+    [0, 7, [0, 2, 4, 6, 8]],
+  ])('%i～%i 次', (min, max, expected) => {
+    expect(niceTicks(min, max, true)).toEqual(expected)
+  })
+})

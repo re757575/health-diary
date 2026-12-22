@@ -33,4 +33,10 @@ describe('草稿', () => {
     expect(loadDraft('2026-10-31')).toBeUndefined()
     expect(() => saveDraft(form('2026-10-31'))).not.toThrow()
   })
+
+  it('舊版草稿缺少後來新增的欄位時補成沒填，已填的內容保留', () => {
+    const { waistCm: _w, awakenings: _a, ...old } = form('2026-10-30')
+    saveDraft(old as ReturnType<typeof form>)
+    expect(loadDraft('2026-10-30')?.form).toEqual(form('2026-10-30'))
+  })
 })

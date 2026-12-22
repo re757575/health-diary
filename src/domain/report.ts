@@ -4,7 +4,7 @@ import { daysBetween } from './trend'
 
 /**
  * 就醫報告：指定日期範圍內給醫生看的重點，不是每天的完整紀錄。
- * 包含期間摘要（體重、睡眠、心情、排便）與有狀況的日子（症狀、臨時用藥、沒吃藥、異常排便）
+ * 包含期間摘要（體重、腰圍、睡眠、心情、排便）與有狀況的日子（症狀、臨時用藥、沒吃藥、異常排便）
  */
 
 /** 報告最長涵蓋的天數；再長的趨勢圖擠在一起看不清楚 */
@@ -49,8 +49,16 @@ export interface ReportSummary {
     last: { date: string; kg: number }
     change: number
   }
+  /** 期間第一次與最後一次量的腰圍；沒量過就沒有 */
+  waist?: {
+    first: { date: string; cm: number }
+    last: { date: string; cm: number }
+    change: number
+  }
   /** 平均睡眠時數與睡不夠的天數；超過 12 小時的多半填錯，不算 */
   sleep?: { nights: number; averageHours: number; shortNights: number }
+  /** 睡眠中平均醒來幾次；只算有填次數的晚上 */
+  awakenings?: { nights: number; average: number }
   mood?: { days: number; average: number }
   /** 有記錄排便（含確認沒排便）的日子：平均每天幾次、硬便（布里斯托 1–2 型）與腹瀉（6–7 型）的天數 */
   bowel?: { days: number; averagePerDay: number; hardDays: number; looseDays: number }
@@ -61,6 +69,10 @@ export function summarizeReport(entries: Entry[]): ReportSummary {
   const weights = entries.flatMap((e) =>
     e.weightKg === undefined ? [] : [{ date: e.date, kg: e.weightKg }],
   )
+  const waists = entries.flatMap((e) =>
+    e.waistCm === undefined ? [] : [{ date: e.date, cm: e.waistCm }],
+  )
+  const awakenings = entries.flatMap((e) => e.sleep?.awakenings ?? [])
   const sleeps = entries.flatMap((e) => {
     const hours = sleepHours(e.sleep)
     return hours !== undefined && hours <= LONG_SLEEP_HOURS ? [hours] : []
@@ -79,12 +91,22 @@ export function summarizeReport(entries: Entry[]): ReportSummary {
         change: round2(weights[weights.length - 1]!.kg - weights[0]!.kg),
       },
     }),
+    ...(waists.length > 0 && {
+      waist: {
+        first: waists[0]!,
+        last: waists[waists.length - 1]!,
+        change: round1(waists[waists.length - 1]!.cm - waists[0]!.cm),
+      },
+    }),
     ...(sleeps.length > 0 && {
       sleep: {
         nights: sleeps.length,
         averageHours: average(sleeps),
         shortNights: sleeps.filter((h) => h < SHORT_SLEEP_HOURS).length,
       },
+    }),
+    ...(awakenings.length > 0 && {
+      awakenings: { nights: awakenings.length, average: average(awakenings) },
     }),
     ...(moods.length > 0 && { mood: { days: moods.length, average: average(moods) } }),
     ...(bowelDays.length > 0 && {

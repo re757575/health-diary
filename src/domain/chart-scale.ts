@@ -29,6 +29,7 @@ export function buildLineChart({
   days,
   box,
   carry,
+  integer = false,
 }: {
   points: TrendPoint[]
   startDate: string
@@ -39,6 +40,8 @@ export function buildLineChart({
    * `carriedIn` 是區間開始前最後一次的數值，區間開頭沒量的日子沿用它
    */
   carry?: { carriedIn?: number }
+  /** 次數這類非負整數的數列：y 軸刻度只用整數 */
+  integer?: boolean
 }): LineChart {
   const { top, right, bottom, left } = box.margin
   const innerWidth = box.width - left - right
@@ -56,7 +59,7 @@ export function buildLineChart({
   }
 
   const values = [...points.map((p) => p.value), ...(carriedIn !== undefined ? [carriedIn] : [])]
-  const ticks = niceTicks(Math.min(...values), Math.max(...values))
+  const ticks = niceTicks(Math.min(...values), Math.max(...values), integer)
   const yMin = ticks[0]
   const yMax = ticks[ticks.length - 1]
 
@@ -124,15 +127,17 @@ const clean = (n: number) => Number(n.toPrecision(12))
 /**
  * y 軸刻度：間距取 1、2、5 的 10 的次方倍，約 4 格，範圍向外取整以包住所有值。
  * 所有值相同時上下各擴 1，避免範圍為 0。
+ * `integer` 用於次數（非負整數）：間距至少 1，下限不低於 0。
  */
-export function niceTicks(min: number, max: number): number[] {
+export function niceTicks(min: number, max: number, integer = false): number[] {
   if (min === max) {
-    min -= 1
+    min = integer ? Math.max(0, min - 1) : min - 1
     max += 1
   }
   const raw = (max - min) / 4
   const magnitude = 10 ** Math.floor(Math.log10(raw))
-  const step = clean([1, 2, 5, 10].map((m) => m * magnitude).find((s) => s >= clean(raw)) as number)
+  const nice = clean([1, 2, 5, 10].map((m) => m * magnitude).find((s) => s >= clean(raw)) as number)
+  const step = integer ? Math.max(1, nice) : nice
 
   const first = Math.floor(clean(min / step))
   const last = Math.ceil(clean(max / step))

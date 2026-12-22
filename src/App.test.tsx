@@ -1066,7 +1066,8 @@ describe('就醫報告', () => {
         meals: [],
         bowel: [{ bristol: 7 }],
         weightKg: 70,
-        sleep: { bedtime: '23:00', wakeTime: '07:00' },
+        waistCm: 86.2,
+        sleep: { bedtime: '23:00', wakeTime: '07:00', awakenings: 2 },
         mood: 4,
       },
       {
@@ -1074,6 +1075,7 @@ describe('就醫報告', () => {
         meals: [],
         bowel: [{ bristol: 4 }],
         weightKg: 69.5,
+        waistCm: 85.5,
         mood: 2,
         symptomItems: [{ name: '頭痛', severity: 3 }],
         asNeededMedications: ['普拿疼'],
@@ -1097,11 +1099,14 @@ describe('就醫報告', () => {
       .getAllByRole('row')
       .map((r) => r.textContent)
     expect(rows[0]).toMatch(/^體重70 → 69\.5 kg（−0\.5 kg，/)
+    expect(rows[1]).toMatch(/^腰圍86\.2 → 85\.5 cm（−0\.7 cm，/)
     expect(rows).toContain('睡眠平均 8 小時（1 晚），睡不到 6.5 小時 0 晚')
+    expect(rows).toContain('睡覺醒來平均每晚 2 次（1 晚有記錄）')
     expect(rows).toContain('心情平均 3／5（2 天）')
     expect(rows).toContain('排便平均每天 1 次；硬便 0 天、腹瀉 1 天（2 天有記錄）')
 
     expect(screen.getByRole('img', { name: /^體重趨勢折線圖，共 2 筆紀錄/ })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '腰圍趨勢折線圖，共 2 筆紀錄' })).toBeInTheDocument()
     const days = screen.getByRole('region', { name: '有狀況的日子' })
     expect(days).toHaveTextContent(`${day(5)}`)
     expect(days).toHaveTextContent('排便：布里斯托 7 型')
