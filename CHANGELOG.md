@@ -2,6 +2,11 @@
 
 本檔案由 [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) 依照 [Conventional Commits](https://www.conventionalcommits.org/) 規範的 commit 訊息自動產生，請勿手動編輯內容，執行 `npm run release` 即可更新。
 
+## [0.1.23](https://github.com/re757575/health-diary/compare/v0.1.22...v0.1.23) (2026-12-22)
+
+### Features
+
+* **entry:** 新增腰圍與睡覺醒來次數的紀錄與趨勢圖 ([7d47157](https://github.com/re757575/health-diary/commit/7d4715782cad90a4a6468f5f80b39bee84586925))
 ## [0.1.22](https://github.com/re757575/health-diary/compare/v0.1.21...v0.1.22) (2026-12-08)
 
 ### Features
